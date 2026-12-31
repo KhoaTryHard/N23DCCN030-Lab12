@@ -1,5 +1,6 @@
 import concurrent.futures
 import contextlib
+import copy
 import io
 import json
 import re
@@ -12,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dfs_lab.demo import run_demo
+from dfs_lab.demo import run_demo, validate_recovery
 from dfs_lab.harness import ROOT, Cluster
 from dfs_lab.protocol import LabError, decode_data, encode_data, receive_frame, rpc
 from dfs_lab.storage import FILE_PATH
@@ -248,3 +249,33 @@ class ProcessIntegrationTests(unittest.TestCase):
             )
             self.assertEqual(again.returncode, 1)
             self.assertIn("OUTPUT_NOT_EMPTY", again.stderr)
+
+    def test_recovery_report_must_cover_each_chunk_once(self):
+        chunks = [{"id": 1}, {"id": 2}]
+        repairs = [
+            {
+                "chunk_id": i,
+                "source": "DataNode_1",
+                "target": "DataNode_3",
+                "restored": True,
+            }
+            for i in (1, 2)
+        ]
+        valid = {"repairs": repairs, "under_replicated": []}
+        validate_recovery(chunks, valid)
+        invalid = []
+        missing = copy.deepcopy(valid)
+        missing["repairs"].pop()
+        invalid.append(missing)
+        duplicate = copy.deepcopy(valid)
+        duplicate["repairs"][1] = duplicate["repairs"][0].copy()
+        invalid.append(duplicate)
+        under = copy.deepcopy(valid)
+        under["under_replicated"] = [2]
+        invalid.append(under)
+        unverified = copy.deepcopy(valid)
+        unverified["repairs"][0]["restored"] = False
+        invalid.append(unverified)
+        for report in invalid:
+            with self.subTest(report=report), self.assertRaises(AssertionError):
+                validate_recovery(chunks, report)

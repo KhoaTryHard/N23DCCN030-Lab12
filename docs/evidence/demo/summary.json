@@ -6,9 +6,9 @@
     {
       "scenario": "slide39",
       "passed": true,
-      "handle": "0xA248C8B69050E3F5",
-      "old_mtime": 1798455677501059600,
-      "new_mtime": 1798455678302736000,
+      "handle": "0x28BF6428DC52F4B4",
+      "old_mtime": 1798705587278629000,
+      "new_mtime": 1798705587953816400,
       "write_buffered_before_close": true,
       "stale_within_ttl": true,
       "reopen_within_ttl_saw_new": true,
@@ -209,10 +209,10 @@
     }
   ],
   "process_ids": {
-    "SERVER": 8504,
-    "CLIENT_1": 7012,
-    "CLIENT_2": 10892,
-    "CLIENT_3": 11948
+    "SERVER": 11100,
+    "CLIENT_1": 26544,
+    "CLIENT_2": 32376,
+    "CLIENT_3": 24344
   },
   "cleanup_verified": true,
   "exit_codes": {
